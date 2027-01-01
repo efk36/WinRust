@@ -61,7 +61,7 @@ pub(super) fn playable(status: Option<Status>, pos: i64, len: i64) -> bool {
 
 /// Newest timeline update first (the player active now); sessions with no time keep their order after the timed ones.
 pub(super) fn newer_first<T>(mut rows: Vec<(T, Option<i64>)>) -> Vec<T> {
-    rows.sort_by(|a, b| match (a.1, b.2) {
+    rows.sort_by(|a, b| match (a.1, b.1) {
         (Some(x), Some(y)) => y.cmp(&x),
         (Some(_), None) => std::cmp::Ordering::Less,
         (None, Some(_)) => std::cmp::Ordering::Greater,
@@ -359,6 +359,6 @@ mod tests {
     fn dragged_position_survives_polls_only_for_the_same_track_length() {
         assert!(keep_dragged_position(true, 180_000, 180_000));
         assert!(!keep_dragged_position(true, 180_000, 240_000));
-        assert!(keep_dragged_position(false, 180_000, 180_000) == false);
+        assert!(!keep_dragged_position(false, 180_000, 180_000));
     }
 }
