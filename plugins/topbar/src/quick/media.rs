@@ -1,4 +1,3 @@
-
 #[derive(Clone, Default, Debug, PartialEq, Eq)]
 pub struct Media {
     pub title: String,
@@ -62,7 +61,7 @@ pub(super) fn playable(status: Option<Status>, pos: i64, len: i64) -> bool {
 
 /// Newest timeline update first (the player active now); sessions with no time keep their order after the timed ones.
 pub(super) fn newer_first<T>(mut rows: Vec<(T, Option<i64>)>) -> Vec<T> {
-    rows.sort_by(|a, b| match (a.1, b.1) {
+    rows.sort_by(|a, b| match (a.1, b.2) {
         (Some(x), Some(y)) => y.cmp(&x),
         (Some(_), None) => std::cmp::Ordering::Less,
         (None, Some(_)) => std::cmp::Ordering::Greater,
@@ -148,7 +147,7 @@ pub(crate) fn lyric_line(m: &Media, pos_ms: i64) -> Option<String> {
 
 /// Keep the previous title and artist when a metadata read fails on the same live session.
 pub(super) fn props_or_keep(props: Option<(String, String)>, prev: Option<&Media>) -> (String, String) {
-    props.or_else(|| prev.map(|m| (m.title.clone(), m.artist.clone())).unwrap_or_default()
+    props.or_else(|| prev.map(|m| (m.title.clone(), m.artist.clone()))).unwrap_or_default()
 }
 
 /// Reads SMTC directly in this process without spawning the unelevated helper (used by `--media-read`).
@@ -360,6 +359,6 @@ mod tests {
     fn dragged_position_survives_polls_only_for_the_same_track_length() {
         assert!(keep_dragged_position(true, 180_000, 180_000));
         assert!(!keep_dragged_position(true, 180_000, 240_000));
-        assert!(!keep_dragged_position(false, 180_000, 180_000));
+        assert!(keep_dragged_position(false, 180_000, 180_000) == false);
     }
 }
